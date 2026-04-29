@@ -1,0 +1,19 @@
+# Level 3 — Winter Forest. Mixed enemy types: Botom + FlyingFoogaFoog + Tornado.
+theme=winter_forest
+background=
+music=snow_bros_level.ogg
+gravity=1500
+boss=none
+platforms=5
+20 510 760 30
+120 410 220 18
+460 410 220 18
+180 290 440 18
+280 170 240 18
+enemies=6
+botom red 100 460
+botom red 600 460
+flyingfoogafoog red 200 360
+flyingfoogafoog red 540 360
+tornado red 380 240
+iceberg red 400 480

@@ -1,0 +1,21 @@
+# Level 7 — Haunted Castle. Erratic AI, Green/Blue mix.
+theme=haunted_castle
+background=
+music=snow_bros_level.ogg
+gravity=1500
+boss=none
+platforms=6
+20 510 760 30
+40 420 180 18
+580 420 180 18
+220 320 360 18
+120 220 200 18
+480 220 200 18
+enemies=7
+botom green 80 460
+botom green 640 460
+flyingfoogafoog green 320 370
+tornado blue 380 270
+flyingfoogafoog green 180 170
+flyingfoogafoog green 540 170
+iceberg green 400 480

@@ -1,0 +1,19 @@
+# Level 6 — Volcanic Wasteland. Green color variants.
+theme=volcanic
+background=
+music=snow_bros_level.ogg
+gravity=1500
+boss=none
+platforms=5
+20 510 760 30
+80 410 200 18
+520 410 200 18
+180 300 440 18
+260 190 280 18
+enemies=6
+botom green 80 460
+botom green 640 460
+flyingfoogafoog green 200 370
+flyingfoogafoog green 520 370
+tornado green 380 250
+iceberg green 400 480

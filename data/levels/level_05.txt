@@ -1,0 +1,13 @@
+# Level 5 — Mogera Boss Lair. Stationary boss spawns MogeraChildren.
+theme=lair
+background=
+music=final_boss_snow_bros.ogg
+gravity=1500
+boss=mogera
+platforms=5
+20 510 760 30
+60 400 200 18
+540 400 200 18
+180 290 440 18
+280 200 240 18
+enemies=0

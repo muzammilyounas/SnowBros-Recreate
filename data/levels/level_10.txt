@@ -1,0 +1,12 @@
+# Level 10 — Final Arena. Gamakichi boss with multi-phase artillery.
+theme=final_arena
+background=
+music=final_boss_snow_bros.ogg
+gravity=1500
+boss=gamakichi
+platforms=4
+20 510 760 30
+60 400 240 18
+500 400 240 18
+260 280 280 18
+enemies=0

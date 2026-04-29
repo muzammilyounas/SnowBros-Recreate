@@ -1,0 +1,23 @@
+# Level 8 — Alien Planet. Multiple enemy types, Blue variants.
+theme=alien_planet
+background=
+music=snow_bros_level.ogg
+gravity=1500
+boss=none
+platforms=7
+20 510 760 30
+60 420 160 18
+320 420 160 18
+580 420 160 18
+140 320 200 18
+460 320 200 18
+260 200 280 18
+enemies=8
+botom blue 100 460
+botom blue 380 460
+botom blue 640 460
+flyingfoogafoog blue 200 370
+flyingfoogafoog blue 540 370
+tornado blue 320 270
+tornado blue 480 270
+iceberg blue 400 480

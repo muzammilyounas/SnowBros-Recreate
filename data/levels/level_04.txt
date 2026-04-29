@@ -1,0 +1,22 @@
+# Level 4 — Frozen Lake. Faster enemies, more complex platforms.
+theme=frozen_lake
+background=
+music=snow_bros_level.ogg
+gravity=1500
+boss=none
+platforms=7
+20 510 760 30
+60 420 160 18
+320 420 160 18
+580 420 160 18
+140 320 200 18
+460 320 200 18
+260 200 280 18
+enemies=7
+botom red 100 460
+botom red 600 460
+flyingfoogafoog red 380 460
+botom red 200 370
+botom red 540 370
+tornado red 280 270
+flyingfoogafoog red 480 270

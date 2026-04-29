@@ -1,0 +1,241 @@
+SNOW BROS — Class Hierarchy (UML-equivalent text rendering)
+==============================================================
+
+ENTITY HIERARCHY (rooted at Entity, abstract)
+-----------------------------------------------
+
+Entity (abstract)
+│   • Vec2 pos_, vel_; bool alive_
+│   • virtual update(dt, World&), draw(window, debugFlags), hitbox(), typeName()
+│
+├── Player
+│   ⤷ has   InputBinding, Stats, SnowballLauncher, PowerUpController,
+│           Animator, sf::Sprite* (sheet selected by characterId)
+│   ⤷ state-driven clip selection: idle / walking / jumping / falling / throwing
+│
+├── Platform                                static AABB; no movement
+│
+├── Snowball
+│   ⤷ has   SnowballState*  (Strategy pattern)
+│           ├── FlyingState              wraps screen edges, encases on hit
+│           ├── EncasingState            timer fills 0→1 over 0.5s
+│           ├── EncasedRestingState      kickable inert ball
+│           ├── RollingState             physics + chain kills
+│           └── BreakingFreeState        shake-free escape
+│
+├── Pickup (abstract)
+│   ⤷ has   sf::Sprite* drawing from Items.png frame index
+│   │
+│   ├── GemPickup            +1 gem                          frame 6
+│   ├── ExtraLife            +1 life                         frame 8
+│   ├── SpeedBoost           speedMul = 1.5 for 15s/30s     frame 4
+│   ├── SnowballPowerUp      1-hit encase till level end     frame 1
+│   ├── DistanceUp           full-screen-wrap till level end frame 5
+│   ├── BalloonMode          float + invuln 10s/30s          frame 11
+│   ├── StarBonus            opens StarPickerState overlay   frame 14
+│   └── CashBundle           +1000 score, +10 gems           frame 0
+│
+├── Projectile (abstract)
+│   ├── Knife        Tornado's straight-line projectile
+│   └── Rocket       Gamakichi's AoE-on-impact projectile
+│
+└── Enemy (abstract)
+    │   • encase progress, color variant stat scaling
+    │   • virtual sheetName() / idleFrameIndex() / walkStartIndex() /
+    │             walkFrameCount() / encasedFrameIndex()
+    │   • animator_, sf::Sprite* lazy-init from sheet
+    │
+    ├── GroundEnemy (abstract)            patrol w/ edge-turn
+    │   │
+    │   ├── Botom                         basic 2-hit encase walker
+    │   │       sheets: Botom_Pink (Red) / _Orange (Green) / _Blue (Blue|Purple)
+    │   │
+    │   ├── Iceberg     ★ CUSTOM ENEMY (creativity bonus)
+    │   │       stationary, 1-hit encase; on encase splits into 2 Botoms
+    │   │       (mutates the World rather than dying normally)
+    │   │       sheet: Botom_Blue (snow-encased frame; no iceberg art exists)
+    │   │
+    │   └── MogeraChild                   straight-line minion
+    │           dies on wall; spawned by Mogera
+    │           sheet: Mogera.png (offset frames 5..15)
+    │
+    ├── AerialEnemy (abstract)            ground-patrol ↔ flight phases
+    │   │
+    │   ├── FlyingFoogaFoog               periodic 8-direction flight
+    │   │       sheets: FFF_Red / _Orange (Green) / _Blue (Blue|Purple)
+    │   │
+    │   └── Tornado                       variable-speed flier + knife throw
+    │           depth: Tornado→FFF→AerialEnemy→Enemy→Entity = 5
+    │           sheets: Tornado_Red (Red|Green) / Tornado_Blue (Blue|Purple)
+    │
+    └── Boss (abstract)
+        │   • HP, gemReward, scoreReward
+        │   • BossPhase* phase_  (State pattern)
+        │   • onDefeated(world) drops gems to surviving players
+        │
+        ├── Mogera                Level 5 boss      maxHp=16
+        │       phases: MogeraIdlePhase ↔ MogeraSpawnPhase
+        │       (idle 1.6s normal → 0.8s after HP < 50%)
+        │       drops 200 gems + 5000 score per surviving player
+        │       sheet: Mogera.png (hand-coded frame rects)
+        │
+        └── Gamakichi            Level 10 final boss  maxHp=24
+                phases: P1 → P2 → P3 (HP-threshold-driven)
+                  P1 (100→66%): single-arm rocket every 2.0s
+                  P2 (66→33%):  alternating dual-arm every 1.2s
+                  P3 (33→0%):   triple-rocket spread + minion every 0.8s
+                drops 500 gems + 10000 score per surviving player
+                sheet: Gamakichi.png
+
+EnemyFactory (Factory pattern)  ─── string typename → new Enemy(variant, pos)
+                                    only place that knows concrete types
+                                    called by LevelLoader
+
+APP STATE MACHINE (rooted at AppState, abstract)
+--------------------------------------------------
+
+AppState (abstract)
+│   • virtual onEnter, onExit, onPause, onResume, handleEvent, update, draw, name
+│
+├── MenuState               ⤷ has Menu     title, top-level navigation
+├── LoginState                              username/password entry, Tab fields
+├── CharSelectState                         1P/2P toggle + 3-character chooser
+├── PlayState               ⤷ owns World, Hud, level/star/bonus tracking
+├── PauseState (overlay)    ⤷ has Menu     resume / shop / settings / save
+├── ShopState (overlay)     ⤷ has Menu     gem-priced power-up shop
+├── SettingsState (overlay) ⤷ has Menu     volume / mute toggle
+├── StarPickerState (overlay)               3-choice power-up applied to picker
+├── LevelCompleteState                      score/gem summary, auto-advance
+├── GameOverState                           final score + return to menu
+└── LeaderboardState                        top-10 from data/leaderboard.txt
+
+CORE INFRASTRUCTURE
+-------------------
+
+GameApp                     (60 Hz fixed-timestep loop)
+│   • current_ AppState* + paused_ AppState* + nextState_ AppState*
+│   • F1/H global debug toggles
+│   • applyPendingStateChange at end of each frame
+│
+└── owns
+    ├── sf::RenderWindow
+    ├── AssetManager        Texture + Font + SoundBuffer + Music registries
+    │                       (Texture::setSmooth(false) enforced)
+    ├── InputManager        held + just-pressed snapshots
+    ├── AudioManager        8-voice SFX pool + streamed BGM swapper
+    ├── Session             auth + per-user progress + leaderboard glue
+    └── LevelRegistry       runtime scan of data/levels/level_*.txt
+
+World                       (per-level container; owned by PlayState)
+│   • update(dt) ticks every entity in 7 ordered passes
+│   • moveAndCollide(entity, dt) — per-axis AABB sweep
+│   • spawn queues flushed at end of update; dead entities purged
+│
+└── owns
+    ├── OwningArray<Platform>
+    ├── OwningArray<Player>          size 1 (solo) or 2 (co-op)
+    ├── OwningArray<Enemy>            includes Boss when present
+    ├── OwningArray<Projectile>
+    ├── OwningArray<Snowball>
+    ├── OwningArray<Pickup>
+    └── 4 pending-spawn queues
+
+DATA / PERSISTENCE
+------------------
+
+Session
+├── UserDb              register / login          data/users.txt
+├── ProgressDb          findOrCreate / upsert     data/progress.txt
+└── LeaderboardDb       submit / topN             data/leaderboard.txt
+                        all pipe-delimited text
+
+UserRecord, ProgressRecord, LeaderboardEntry — POD structs.
+
+Hash::passwordHash      FNV-1a + 16-byte salt + 10000 rounds
+                        (demo-grade; production must use bcrypt/argon2)
+
+UTILITY LAYER (no-STL-containers replacements)
+-----------------------------------------------
+
+DynArray<T>             custom std::vector replacement
+                        rule-of-five, doubling growth,
+                        swapRemove (O(1) unordered) + shiftRemove (O(n) ordered)
+
+OwningArray<T>          DynArray<T*> that owns the pointees
+                        deletes each on clear() / dtor
+
+Vec2                    2D float vector + cmath helpers
+HitBox                  AABB + intersects + centre helpers
+Rng                     cstdlib::rand wrapper (intRange / floatRange / chance)
+StringHelp              split / trim / toLower / parseInt / parseFloat
+FileIO                  readAllLines / writeAllLines / listFiles (Win32)
+Hash                    FNV-1a password hashing
+SpriteSheet             singleton frame-rect registry (loads data/sprites/*.frames)
+
+UI WIDGETS
+----------
+
+Hud                     2P-aware in-game overlay (score/lives/gems columns,
+                        boss bar, power-up status, FPS counter when F1 on)
+Menu                    generic vertical-list selector used by every menu state
+
+DESIGN PATTERNS USED
+--------------------
+
+  Factory   ──→ EnemyFactory
+  State     ──→ BossPhase (Mogera + Gamakichi phases)
+  Strategy  ──→ SnowballState (Flying / Encasing / Resting / Rolling /
+                              BreakingFree)
+  Composition ─→ Player has-a (Stats, SnowballLauncher, PowerUpController,
+                               InputBinding, Animator, Sprite)
+  Singleton ──→ SpriteSheet::instance() (single registry of frame rects)
+
+INHERITANCE DEPTH (spec requires ≥ 3)
+-------------------------------------
+
+  Tornado → FlyingFoogaFoog → AerialEnemy → Enemy → Entity      = depth 5
+  Botom   → GroundEnemy → Enemy → Entity                        = depth 4
+  Mogera  → Boss → Enemy → Entity                               = depth 4
+  Iceberg → GroundEnemy → Enemy → Entity                        = depth 4
+
+DATA-DRIVEN SCALABILITY
+------------------------
+
+  LevelRegistry::scan globs data/levels/level_*.txt at startup.
+  No MAX_LEVELS constant exists in code; count is whatever's on disk.
+  ProgressDb::load clamps loaded saved-level to registry.count() so a
+  stale save pointing to a removed level degrades gracefully.
+
+  Adding levels 11-20:  drop more level_NN.txt files.  Zero engine changes.
+
+SPRITE PIPELINE
+---------------
+
+  tools/extract_frames.ps1  (PowerShell + System.Drawing)
+       │
+       ├── scans alpha-channel row/column gaps
+       ├── filters credit-panel labels (aspect ratio > 4.5 + height < 30)
+       └── emits  data/sprites/<sheet>.frames        ("x y w h" per line)
+                 data/sprites/<sheet>.boxed.png      (numbered debug image)
+
+  SpriteSheet::loadAll("data/sprites")     called once from GameApp ctor
+
+  Per-entity: virtual sheetName() + 4 frame-index hooks
+              Enemy::initSprite lazy-loads texture + builds Animator clips
+              Enemy::draw applies clip + scales sprite to hitbox + flips
+                          horizontally via negative-width texture rect
+
+  Mogera.frames is HAND-CODED (auto-extractor merged the boss bodies).
+  Iceberg has no dedicated art - reuses Botom_Blue's snow-encased frame.
+
+EXTERNAL DATA LAYOUT
+--------------------
+
+  assets/images/     16 PNGs (sprite sheets, transparent backgrounds)
+  assets/fonts/      game.ttf (Consolas) + arial.ttf
+  assets/sounds/     4 .ogg streamed background tracks
+  data/levels/       level_01.txt … level_10.txt (10 levels)
+  data/sprites/      *.frames per sheet (auto-generated) + *.boxed.png
+  data/users.txt     auto-created on first registration
+  data/progress.txt  per-user save state
+  data/leaderboard.txt  top scores

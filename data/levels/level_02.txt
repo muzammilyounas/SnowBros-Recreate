@@ -1,0 +1,19 @@
+# Level 2 — Ice Caves. Slightly more enemies, first FlyingFoogaFoog.
+theme=ice_cave
+background=
+music=snow_bros_level.ogg
+gravity=1500
+boss=none
+platforms=6
+20 510 760 30
+80 410 180 18
+540 410 180 18
+180 300 200 18
+420 300 200 18
+280 190 240 18
+enemies=5
+botom red 100 460
+botom red 620 460
+botom red 220 360
+flyingfoogafoog red 480 360
+botom red 380 250

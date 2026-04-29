@@ -1,0 +1,24 @@
+# Level 9 — Storm Clouds. High-speed Purple variants, tighter platforms.
+theme=storm_clouds
+background=
+music=snow_bros_level.ogg
+gravity=1500
+boss=none
+platforms=7
+20 510 760 30
+80 420 140 18
+360 420 140 18
+580 420 140 18
+180 320 160 18
+440 320 160 18
+260 210 280 18
+enemies=9
+botom purple 100 460
+botom purple 400 460
+botom purple 620 460
+flyingfoogafoog purple 220 370
+flyingfoogafoog purple 480 370
+tornado purple 280 270
+tornado purple 480 270
+iceberg purple 380 480
+iceberg purple 540 480
