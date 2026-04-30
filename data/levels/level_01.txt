@@ -4,14 +4,17 @@ background=level1.png
 music=snow_bros_level.ogg
 gravity=1500
 boss=none
-platforms=5
+platforms=8
 20 510 760 30
-120 410 200 18
-480 410 200 18
-180 300 440 18
-280 190 240 18
+60 460 160 18
+310 460 160 18
+560 460 160 18
+200 375 360 18
+60 280 260 18
+480 280 260 18
+100 175 600 18
 enemies=4
-botom red 100 460
-botom red 600 460
-botom red 280 360
-botom red 500 360
+botom red 200 155
+botom red 500 155
+botom red 100 260
+botom red 560 260
