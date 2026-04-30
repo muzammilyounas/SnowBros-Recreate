@@ -1,6 +1,7 @@
 #include "PlayState.h"
 
 #include <SFML/Graphics/RectangleShape.hpp>
+#include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Graphics/Text.hpp>
 #include "PauseState.h"
 #include "LevelCompleteState.h"
@@ -8,6 +9,7 @@
 #include "StarPickerState.h"
 #include "../core/GameApp.h"
 #include "../core/Constants.h"
+#include "../core/AssetManager.h"
 #include "../entities/Platform.h"
 #include "../entities/Player.h"
 #include "../entities/InputBinding.h"
@@ -21,7 +23,7 @@
 #include "../levels/LevelRegistry.h"
 #include "../util/Rng.h"
 
-PlayState::PlayState(bool newGame) : newGame_(newGame) {}
+PlayState::PlayState(bool newGame) : newGame_(newGame), currentLevelConfig_() {}
 PlayState::~PlayState() { delete world_; }
 
 void PlayState::onEnter(GameApp& app) {
@@ -70,6 +72,9 @@ void PlayState::loadLevel(GameApp& app, int oneBased) {
         LevelLoader::loadFromFile(app.levels().path(oneBased - 1), cfg);
     }
     cfg.number = oneBased;
+    
+    // Store config for rendering in draw()
+    currentLevelConfig_ = cfg;
 
     // Music swap.
     if (!cfg.music.empty()) app.audio().playMusic(cfg.music);
@@ -227,6 +232,33 @@ void PlayState::onLevelComplete(GameApp& app) {
 }
 
 void PlayState::draw(sf::RenderWindow& window, GameApp& app) const {
+    // Try to load and draw the background image if specified
+    if (!currentLevelConfig_.background.empty()) {
+        try {
+            sf::Texture& bgTexture = app.assets().getTexture(currentLevelConfig_.background);
+            sf::Sprite bgSprite(bgTexture);
+            bgSprite.setPosition(0.f, 0.f);
+            
+            // Scale sprite to fit the play area if needed
+            float scaleX = float(constants::WINDOW_W) / bgTexture.getSize().x;
+            float scaleY = float(constants::PLAY_H) / bgTexture.getSize().y;
+            bgSprite.setScale(scaleX, scaleY);
+            
+            window.draw(bgSprite);
+        } catch (...) {
+            // If image fails to load, fall back to colored background
+            drawFallbackBackground(window);
+        }
+    } else {
+        // No background image specified, use fallback colored background
+        drawFallbackBackground(window);
+    }
+
+    if (world_) world_->draw(window);
+    if (world_) hud_.draw(window, app, *world_, level_, int(app.levels().count()));
+}
+
+void PlayState::drawFallbackBackground(sf::RenderWindow& window) const {
     sf::RectangleShape bg({ float(constants::WINDOW_W), constants::PLAY_H });
     bg.setPosition({ 0.f, 0.f });
     sf::Color skies[5] = {
@@ -239,7 +271,4 @@ void PlayState::draw(sf::RenderWindow& window, GameApp& app) const {
     int idx = (level_ <= 1) ? 0 : (level_ <= 4 ? 1 : (level_ == 5 ? 2 : (level_ <= 9 ? 3 : 4)));
     bg.setFillColor(skies[idx]);
     window.draw(bg);
-
-    if (world_) world_->draw(window);
-    if (world_) hud_.draw(window, app, *world_, level_, int(app.levels().count()));
 }
