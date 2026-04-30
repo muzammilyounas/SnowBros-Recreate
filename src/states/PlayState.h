@@ -2,6 +2,7 @@
 
 #include "AppState.h"
 #include "../levels/World.h"
+#include "../levels/LevelConfig.h"
 #include "../ui/Hud.h"
 
 // PlayState — drives the active level. Loads LevelConfig via LevelLoader,
@@ -21,6 +22,7 @@ public:
 private:
     void loadLevel(GameApp& app, int oneBased);
     void onLevelComplete(GameApp& app);
+    void drawFallbackBackground(sf::RenderWindow& window) const;
 
     World*  world_      = nullptr;
     int     level_      = 1;
@@ -32,4 +34,5 @@ private:
     bool    bonusActive_ = false;
     bool    newGame_;
     Hud     hud_;
+    LevelConfig currentLevelConfig_;
 };
