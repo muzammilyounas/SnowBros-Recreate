@@ -1,20 +1,18 @@
-# Level 1 — Snowy Village (introductory). Slow Botoms, simple layout.
-theme=snowy_village
+# Level 1 — Retro Arena. Colorful platform chaos with multiple enemy spawns.
+theme=retro_arena
 background=level1.png
 music=snow_bros_level.ogg
 gravity=1500
 boss=none
-platforms=10
-20 570 760 30
-20 480 160 20
-320 480 160 20
-620 480 160 20
-180 380 440 20
-20 280 340 20
-440 280 340 20
-80 180 140 20
-580 180 140 20
-220 120 360 80
+platforms=8
+20 510 760 30
+60 460 160 18
+310 460 160 18
+560 460 160 18
+200 375 360 18
+60 280 260 18
+480 280 260 18
+100 175 600 18
 enemies=4
 botom red 200 155
 botom red 500 155
