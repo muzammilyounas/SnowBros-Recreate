@@ -1,6 +1,6 @@
 # Level 1 — Snowy Village (introductory). Slow Botoms, simple layout.
 theme=snowy_village
-background=
+background=level1.png
 music=snow_bros_level.ogg
 gravity=1500
 boss=none
