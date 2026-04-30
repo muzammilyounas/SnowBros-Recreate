@@ -21,7 +21,6 @@
 #include "../levels/LevelLoader.h"
 #include "../levels/LevelRegistry.h"
 #include "../util/Rng.h"
-#include "../util/Vec2.h"
 
 PlayState::PlayState(bool newGame) : newGame_(newGame) {}
 PlayState::~PlayState() { delete world_; }
@@ -237,12 +236,12 @@ void PlayState::draw(sf::RenderWindow& window, GameApp& app) const {
         try {
             sf::Texture& bgTexture = app.assets().getTexture(currentLevelConfig_.background);
             sf::Sprite bgSprite(bgTexture);
-            bgSprite.setPosition(Vec2(0.f, 0.f));
+            bgSprite.setPosition(sf::Vector2f(0.f, 0.f));
             
             // Scale sprite to fit the play area if needed
             float scaleX = float(constants::WINDOW_W) / bgTexture.getSize().x;
             float scaleY = float(constants::PLAY_H) / bgTexture.getSize().y;
-            bgSprite.setScale(Vec2(scaleX, scaleY));
+            bgSprite.setScale(sf::Vector2f(scaleX, scaleY));
             
             window.draw(bgSprite);
         } catch (...) {
